@@ -53,6 +53,16 @@
     "directories": {
       "output": "release"
     },
+    "files": [
+      "**/*",
+      "!release/**/*",
+      "!release-new/**/*",
+      "!release2/**/*",
+      "!android/**/*",
+      "!dist/**/*",
+      "!src/**/*",
+      "!public/**/*"
+    ],
     "win": {
       "target": "portable",
       "icon": "assets/icon.png"
