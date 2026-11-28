@@ -58,6 +58,15 @@ function App() {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const { updateAvailable, versionData, applyUpdate } = useVersionControl();
 
+  // Surface Tally connector agent events in the console (Electron only).
+  useEffect(() => {
+    try {
+      window.ffTallyAgent?.onEvent?.((evt) => {
+        console.log(`[TallyAgent] ${evt.type}`, evt.detail || '');
+      });
+    } catch (_) { /* not in Electron */ }
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);

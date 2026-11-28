@@ -1,6 +1,7 @@
 // frontend/main.js
 import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 
@@ -17,6 +18,20 @@ const DEFAULT_CONNECTOR_KEY = process.env.FF_CONNECTOR_KEY || 'ffm_tally_connect
 const DEFAULT_SERVER_URL = process.env.FF_TALLY_SERVER || 'http://localhost:8080';
 
 let tallyAgent = null;
+let mainWindow = null;
+
+// Agent event sink: write to a log file on this PC AND forward to the web page's
+// console. The log file is the reliable record on a packaged app with no DevTools:
+//   %APPDATA%\ferrari-foods-management\tally-agent.log   (Windows)
+function agentLogPath() {
+  try { return path.join(app.getPath('userData'), 'tally-agent.log'); }
+  catch { return path.join(__dirname, 'tally-agent.log'); }
+}
+function handleAgentEvent(evt) {
+  const line = `[${evt.ts}] ${evt.type} ${evt.detail ? JSON.stringify(evt.detail) : ''}\n`;
+  try { fs.appendFileSync(agentLogPath(), line); } catch (_) {}
+  try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('tally-agent:event', evt); } catch (_) {}
+}
 
 // The branch web app calls window.ffTallyAgent.bind(...) after login.
 ipcMain.handle('tally-agent:bind', (_event, payload = {}) => {
@@ -26,11 +41,13 @@ ipcMain.handle('tally-agent:bind', (_event, payload = {}) => {
     branchName: payload.branchName || null,
     connectorKey: payload.connectorKey || DEFAULT_CONNECTOR_KEY,
     tallyUrl: payload.tallyUrl || 'http://localhost:9000',
+    onEvent: handleAgentEvent,
   };
   if (!cfg.branchName) return { ok: false, error: 'branchName required' };
+  handleAgentEvent({ type: 'bind', detail: { branch: cfg.branchName, serverUrl: cfg.serverUrl }, ts: new Date().toISOString() });
   if (tallyAgent) tallyAgent.updateBranch(cfg);
   else tallyAgent = startAgent(cfg);
-  return { ok: true, branch: cfg.branchName };
+  return { ok: true, branch: cfg.branchName, logPath: agentLogPath() };
 });
 
 ipcMain.handle('tally-agent:unbind', () => {
@@ -52,6 +69,8 @@ function createWindow() {
       preload: path.join(__dirname, 'electron', 'preload.cjs'),
     },
   });
+
+  mainWindow = win;
 
   // Load the management system. Override with FF_APP_URL for local development
   // (e.g. FF_APP_URL=http://localhost:5173/login).

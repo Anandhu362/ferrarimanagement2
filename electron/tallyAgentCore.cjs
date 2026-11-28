@@ -68,17 +68,24 @@ function startAgent(config) {
     reconnectTimer: null,
   };
 
+  const onEvent = typeof config.onEvent === 'function' ? config.onEvent : () => {};
+  function emit(type, detail) {
+    const evt = { type, detail: detail || null, branch: state.branchName, ts: new Date().toISOString() };
+    try { onEvent(evt); } catch (_) {}
+    console.log('[tallyAgent]', type, detail ? JSON.stringify(detail) : '');
+  }
   function log(...a) { console.log('[tallyAgent]', ...a); }
 
   function connect() {
     if (state.stopped || !state.branchName) return;
     const wsUrl = httpToWs(state.serverUrl, '/tally-agent');
+    emit('connecting', { wsUrl, tallyUrl: state.tallyUrl });
     let ws;
-    try { ws = new WebSocket(wsUrl); } catch (e) { return scheduleReconnect(); }
+    try { ws = new WebSocket(wsUrl); } catch (e) { emit('error', { stage: 'new-websocket', error: e.message }); return scheduleReconnect(); }
     state.ws = ws;
 
     ws.on('open', () => {
-      log(`connected to ${wsUrl}, registering as "${state.branchName}"`);
+      emit('open', { wsUrl });
       ws.send(JSON.stringify({
         t: 'register',
         branch: state.branchName,
@@ -86,6 +93,7 @@ function startAgent(config) {
         key: state.connectorKey,
         meta: { tallyUrl: state.tallyUrl, agent: 'electron' },
       }));
+      emit('registering', { branch: state.branchName });
     });
 
     ws.on('message', async (buf) => {
@@ -93,27 +101,30 @@ function startAgent(config) {
       try { msg = JSON.parse(buf.toString()); } catch { return; }
 
       if (msg.t === 'ping') { try { ws.send(JSON.stringify({ t: 'pong' })); } catch (_) {} return; }
-      if (msg.t === 'registered') { log('registered OK'); return; }
-      if (msg.t === 'error') { log('server error:', msg.error); return; }
+      if (msg.t === 'registered') { emit('registered', { branch: state.branchName }); return; }
+      if (msg.t === 'error') { emit('register-rejected', { error: msg.error }); return; }
 
       if (msg.t === 'command') {
+        emit('command', { action: msg.action });
         try {
           let data;
           if (msg.action === 'tallyXml') {
             const raw = await postToLocalTally(msg.params?.xml || '', state.tallyUrl);
             data = { raw };
+            emit('tally-read-ok', { bytes: raw.length });
           } else {
             throw new Error(`Unknown action: ${msg.action}`);
           }
           ws.send(JSON.stringify({ t: 'response', id: msg.id, ok: true, data }));
         } catch (e) {
+          emit('tally-read-fail', { error: e.message });
           ws.send(JSON.stringify({ t: 'response', id: msg.id, ok: false, error: e.message }));
         }
       }
     });
 
-    ws.on('close', () => { state.ws = null; scheduleReconnect(); });
-    ws.on('error', () => { try { ws.close(); } catch (_) {} });
+    ws.on('close', (code) => { emit('disconnected', { code }); state.ws = null; scheduleReconnect(); });
+    ws.on('error', (e) => { emit('error', { stage: 'websocket', error: e.message }); try { ws.close(); } catch (_) {} });
   }
 
   function scheduleReconnect() {

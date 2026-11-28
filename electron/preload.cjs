@@ -8,5 +8,7 @@ contextBridge.exposeInMainWorld('ffTallyAgent', {
   // payload: { branchId, branchName, serverUrl, connectorKey, tallyUrl? }
   bind: (payload) => ipcRenderer.invoke('tally-agent:bind', payload),
   unbind: () => ipcRenderer.invoke('tally-agent:unbind'),
+  // Subscribe to agent lifecycle events (connecting / registered / errors / reads).
+  onEvent: (cb) => ipcRenderer.on('tally-agent:event', (_e, data) => cb(data)),
   isElectron: true,
 });

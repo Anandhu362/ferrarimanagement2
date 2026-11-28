@@ -42,7 +42,13 @@ export default function SyncStatusCard({ status, loading, branchName, onRefresh 
             )}
           </p>
           <p className="text-xs text-slate-400 font-light">
-            {status?.via === 'agent' ? "branch connector agent" : (status?.url || 'http://localhost:9000')}
+            {status && (
+              <span className={`font-semibold ${status.agentOnline ? 'text-emerald-600' : 'text-slate-500'}`}>
+                {status.agentOnline ? '● agent online' : '○ agent offline'}
+              </span>
+            )}
+            {status && ' · '}
+            {status?.via === 'agent' ? 'branch connector agent' : (status?.url || 'http://localhost:9000')}
             {reachable && status?.latencyMs != null && ` · ${status.latencyMs}ms`}
             {reachable && status?.companyCount != null && ` · ${status.companyCount} companies`}
             {!reachable && status?.message && ` · ${status.message}`}
