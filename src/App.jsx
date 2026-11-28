@@ -42,6 +42,17 @@ import VendorsPage from './pages/procurement/VendorsPage'; // ✅ NEW: Import Ve
 import { useVersionControl } from './hooks/useVersionControl';
 import UpdateNotificationToast from './components/UpdateNotificationToast';
 
+// ✅ NEW: Tally Admin Dashboard (self-contained, separate admin auth)
+import { TallyAuthProvider, useTallyAuth } from './context/TallyAuthContext';
+import TallyLogin from './pages/tally/TallyLogin';
+import TallyDashboard from './pages/tally/TallyDashboard';
+
+// Gate: shows the Tally dashboard when an admin session exists, else the login.
+function TallyGate() {
+  const { isAuthed } = useTallyAuth();
+  return isAuthed ? <TallyDashboard /> : <TallyLogin />;
+}
+
 function App() {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
@@ -57,6 +68,20 @@ function App() {
         } catch (err) {
           console.warn('[Auth State] Failed to sync ID token:', err.message);
         }
+        // Re-bind the local Tally connector agent after a restart (Electron only;
+        // no-op in a normal browser). Uses the branch saved at login.
+        try {
+          const bid = localStorage.getItem('active_branch_id');
+          const bname = localStorage.getItem('active_branch');
+          if (bid && bname && window.ffTallyAgent) {
+            window.ffTallyAgent.bind({
+              branchId: bid,
+              branchName: bname,
+              serverUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
+              connectorKey: import.meta.env.VITE_TALLY_CONNECTOR_KEY || 'ffm_tally_connector_dev_key',
+            });
+          }
+        } catch (_) { /* agent bridge not available */ }
       } else {
         localStorage.removeItem('firebase_token');
       }
@@ -140,6 +165,20 @@ function App() {
             <Route path="/operations/lpo-generator" element={<LPOGenerator />} /> {/* ✅ NEW: LPO Generator Route */}
             <Route path="/procurement/vendors" element={<VendorsPage />} /> {/* ✅ NEW: Vendors Route */}
           </Route>
+
+          {/* ========================================================
+              TALLY ADMIN DASHBOARD (standalone, separate admin auth)
+              Not part of the Firebase branch session. Credential is
+              checked against Firestore `tally_admins` by the backend.
+              ======================================================== */}
+          <Route
+            path="/tallydashboard"
+            element={
+              <TallyAuthProvider>
+                <TallyGate />
+              </TallyAuthProvider>
+            }
+          />
 
           {/* Fallback route for unmatched paths */}
           <Route path="*" element={<Navigate to="/" replace />} />
