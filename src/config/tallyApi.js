@@ -33,4 +33,11 @@ tallyApi.interceptors.response.use(
   }
 );
 
+// --- Stage 1: normalize/sync (categorized audit data) ---
+export const startTallySync = (branchId) => tallyApi.post('/api/tally/sync/start', { branchId });
+export const getTallyJob = (jobId) => tallyApi.get(`/api/tally/sync/status/${encodeURIComponent(jobId)}`);
+export const getTallySummary = (branchId) => tallyApi.get(`/api/tally/summary/${encodeURIComponent(branchId)}`);
+export const getTallyCategory = (branchId, type, limit = 200) =>
+  tallyApi.get(`/api/tally/categories/${encodeURIComponent(branchId)}`, { params: { type, limit } });
+
 export default tallyApi;

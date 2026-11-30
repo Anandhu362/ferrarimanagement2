@@ -6,6 +6,7 @@ import { useTallyAuth } from '../../context/TallyAuthContext';
 import PremiumDropdown from '../../components/shared/PremiumDropdown';
 import SyncStatusCard from '../../components/tally/SyncStatusCard';
 import CompanyInfoCard from '../../components/tally/CompanyInfoCard';
+import TallyAuditData from '../../components/tally/TallyAuditData';
 
 const SELECTED_BRANCH_KEY = 'tally_selected_branch';
 
@@ -245,6 +246,11 @@ export default function TallyDashboard() {
 
         {/* COMPANY DETAILS */}
         <CompanyInfoCard company={company} loading={companyLoading} loaded={companyLoaded} />
+
+        {/* STAGE 1: categorized audit data (sync + tabs) */}
+        {branch && (
+          <TallyAuditData branchId={branch.id} branchName={branch.branchName} connected={connected} />
+        )}
       </main>
     </div>
   );
