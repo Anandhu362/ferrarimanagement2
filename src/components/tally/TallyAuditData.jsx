@@ -1,10 +1,15 @@
 // frontend/src/components/tally/TallyAuditData.jsx
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { startTallySync, getTallyJob, getTallySummary, getTallyCategory } from '../../config/tallyApi';
+import PremiumCalendar from '../shared/PremiumCalendar';
 import TallyStatCard from './TallyStatCard';
 
 const aed = (n) => 'AED ' + new Intl.NumberFormat('en-AE', { maximumFractionDigits: 0 }).format(Number(n || 0));
 const num = (n) => new Intl.NumberFormat('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n || 0));
+const todayIso = () => new Date().toISOString().slice(0, 10);
+const yearAgoIso = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
+const firstStr = (v) => (Array.isArray(v) ? v[0] : v) || '';
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 
 const TABS = [
   { key: 'inflow', label: 'Inflows' },
@@ -22,6 +27,13 @@ export default function TallyAuditData({ branchId, branchName, connected }) {
   const [loadingRows, setLoadingRows] = useState(false);
   const [error, setError] = useState('');
   const pollRef = useRef(null);
+
+  // Date-range picker modal
+  const [showRange, setShowRange] = useState(false);
+  const [fromDate, setFromDate] = useState(yearAgoIso());
+  const [toDate, setToDate] = useState(todayIso());
+  const [fromOpen, setFromOpen] = useState(false);
+  const [toOpen, setToOpen] = useState(false);
 
   const loadSummary = useCallback(async () => {
     try {
@@ -50,10 +62,11 @@ export default function TallyAuditData({ branchId, branchName, connected }) {
 
   useEffect(() => { if (summary) loadTab(tab); }, [tab, summary, loadTab]);
 
-  const runSync = async () => {
+  const runSync = async (from, to) => {
+    setShowRange(false);
     setError(''); setSyncing(true); setJob({ progress: 0, step: 'starting' });
     try {
-      const res = await startTallySync(branchId);
+      const res = await startTallySync(branchId, from, to);
       const jobId = res.data?.jobId;
       pollRef.current = setInterval(async () => {
         try {
@@ -78,6 +91,46 @@ export default function TallyAuditData({ branchId, branchName, connected }) {
 
   return (
     <div className="space-y-5">
+      {/* Date-range picker modal */}
+      {showRange && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/50 backdrop-blur-sm p-4" onClick={() => setShowRange(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold text-slate-900">Select date range</h3>
+            <p className="text-xs text-slate-400 mt-1">Only vouchers in this range are pulled from Tally. Groups &amp; ledgers (masters) are always included.</p>
+            <div className="grid grid-cols-2 gap-4 mt-5">
+              <div className="relative">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">From</label>
+                <button type="button" onClick={() => { setFromOpen((o) => !o); setToOpen(false); }}
+                  className="w-full text-left px-4 py-3 bg-brand-bg border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 hover:border-slate-300">
+                  {fmtDate(fromDate)}
+                </button>
+                <PremiumCalendar isOpen={fromOpen} onClose={() => setFromOpen(false)} selectedDate={fromDate} accentColor="brand"
+                  onDateSelect={(d) => { setFromDate(firstStr(d)); setFromOpen(false); }}
+                  onSelectDate={(d) => { setFromDate(firstStr(d)); setFromOpen(false); }} />
+              </div>
+              <div className="relative">
+                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">To</label>
+                <button type="button" onClick={() => { setToOpen((o) => !o); setFromOpen(false); }}
+                  className="w-full text-left px-4 py-3 bg-brand-bg border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 hover:border-slate-300">
+                  {fmtDate(toDate)}
+                </button>
+                <PremiumCalendar isOpen={toOpen} onClose={() => setToOpen(false)} selectedDate={toDate} accentColor="brand"
+                  onDateSelect={(d) => { setToDate(firstStr(d)); setToOpen(false); }}
+                  onSelectDate={(d) => { setToDate(firstStr(d)); setToOpen(false); }} />
+              </div>
+            </div>
+            {fromDate > toDate && <p className="mt-3 text-xs text-rose-600">From date must be on or before To date.</p>}
+            <div className="flex justify-end gap-3 mt-6">
+              <button onClick={() => setShowRange(false)} className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+              <button onClick={() => runSync(fromDate, toDate)} disabled={!fromDate || !toDate || fromDate > toDate}
+                className="px-5 py-2 rounded-xl text-sm font-medium bg-brand-dark text-white hover:bg-[#1E1A2F] disabled:opacity-50 disabled:cursor-not-allowed">
+                Start Sync
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Sync control */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-[0_2px_12px_rgb(0,0,0,0.03)]">
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -89,9 +142,9 @@ export default function TallyAuditData({ branchId, branchName, connected }) {
             </p>
           </div>
           <button
-            onClick={runSync}
+            onClick={() => { setError(''); setShowRange(true); }}
             disabled={syncing || !connected}
-            title={!connected ? 'Tally not reachable' : 'Pull & categorize'}
+            title={!connected ? 'Tally not reachable' : 'Choose a date range and sync'}
             className="px-5 py-2.5 rounded-xl text-sm font-medium bg-brand-dark text-white hover:bg-[#1E1A2F] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {syncing ? 'Syncing…' : 'Sync Full Data'}
