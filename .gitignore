@@ -23,7 +23,4 @@ dist-ssr
 *.sw?
 .env
 release/
-# Tally build output (do not commit the 404MB portable exe)
-release-new/
-release2/
 release3/

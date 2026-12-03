@@ -26,8 +26,7 @@
     "lucide-react": "^1.14.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-router-dom": "^7.14.0",
-    "ws": "^8.23.1"
+    "react-router-dom": "^7.14.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
@@ -53,16 +52,6 @@
     "directories": {
       "output": "release"
     },
-    "files": [
-      "**/*",
-      "!release/**/*",
-      "!release-new/**/*",
-      "!release2/**/*",
-      "!android/**/*",
-      "!dist/**/*",
-      "!src/**/*",
-      "!public/**/*"
-    ],
     "win": {
       "target": "portable",
       "icon": "assets/icon.png"

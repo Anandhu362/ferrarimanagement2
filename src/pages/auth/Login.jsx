@@ -35,22 +35,9 @@ export default function Login() {
         // Grab the first matching branch document
         const branchDoc = querySnapshot.docs[0];
         const branchData = branchDoc.data();
-        const branchName = branchData.branchName || branchDoc.id;
 
         // 3. Set the correct active branch name in local storage
-        localStorage.setItem('active_branch', branchName);
-        localStorage.setItem('active_branch_id', branchDoc.id);
-
-        // 4. If running inside the Electron app on a branch PC, bind the local
-        //    Tally connector agent to this branch (no-op in a normal browser).
-        try {
-          window.ffTallyAgent?.bind({
-            branchId: branchDoc.id,
-            branchName,
-            serverUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
-            connectorKey: import.meta.env.VITE_TALLY_CONNECTOR_KEY || 'ffm_tally_connector_dev_key',
-          });
-        } catch (_) { /* agent bridge not available (plain browser) */ }
+        localStorage.setItem('active_branch', branchData.branchName || branchDoc.id);
       } else {
         // Fallback if no specific branch document matches this email
         localStorage.setItem('active_branch', 'Unknown Branch');
