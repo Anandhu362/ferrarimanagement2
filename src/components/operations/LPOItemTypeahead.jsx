@@ -19,8 +19,9 @@ export default function LPOItemTypeahead({
   const listRef = useRef(null); 
 
   const cleanSearch = (value || '').trim().toLowerCase();
-  const filteredInventory = inventory.filter(p =>
-    (p.product_name || '').toLowerCase().includes(cleanSearch)
+  const safeInventory = Array.isArray(inventory) ? inventory : [];
+  const filteredInventory = safeInventory.filter(p =>
+    p && String(p.product_name || '').toLowerCase().includes(cleanSearch)
   );
 
   useEffect(() => {

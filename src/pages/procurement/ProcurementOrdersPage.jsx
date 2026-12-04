@@ -205,31 +205,20 @@ export default function ProcurementOrdersPage() {
     loadInventory();
   }, []);
 
-  // Global Alt + L shortcut on Procurement Orders page to add a new product row & focus cursor there
-  useEffect(() => {
-    const onGlobalKeyDown = (e) => {
-      if (e.altKey && e.key.toLowerCase() === 'l') {
-        e.preventDefault();
-        const newRow = createEmptyProduct();
-        pendingFocusRef.current = `[data-focus-id="order-prod-${newRow.key}"]`;
-        setProducts((prev) => [...prev, newRow]);
-      }
-    };
-    window.addEventListener('keydown', onGlobalKeyDown);
-    return () => window.removeEventListener('keydown', onGlobalKeyDown);
-  }, []);
-
   // Consume pending keyboard focus after adding/removing product rows
   useEffect(() => {
     if (!pendingFocusRef.current) return;
-    const target = formContainerRef.current?.querySelector(pendingFocusRef.current);
-    if (target) {
-      target.focus();
-      if (typeof target.select === 'function') {
-        try { target.select(); } catch (_) {}
+    const selector = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    requestAnimationFrame(() => {
+      const target = formContainerRef.current?.querySelector(selector);
+      if (target) {
+        target.focus();
+        if (typeof target.select === 'function') {
+          try { target.select(); } catch (_) {}
+        }
       }
-      pendingFocusRef.current = null;
-    }
+    });
   }, [products]);
 
   // --- Product Row Handlers ---
@@ -261,7 +250,7 @@ export default function ProcurementOrdersPage() {
   // --- Full Tally-Style Keyboard Navigation Engine across Customer, Products, Qty & Agents ---
   const handleFormKeyDown = (e, meta = {}) => {
     const container = formContainerRef.current;
-    if (!container) return;
+    if (!container || !e || !e.key) return;
 
     // 1. Ctrl + Enter -> Assign Order immediately
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -271,10 +260,13 @@ export default function ProcurementOrdersPage() {
       return;
     }
 
-    // 2. Alt + L / Alt + N / Alt + A -> Add new Product row & focus it
-    if (e.altKey && ['l', 'n', 'a'].includes(e.key.toLowerCase())) {
+    // 2. Conflict-free Add Product shortcut: F2, Insert, or '+' inside Quantity (avoids Electron/OS Alt conflicts)
+    if (
+      e.key === 'F2' ||
+      e.key === 'Insert' ||
+      (meta.type === 'qty' && (e.key === '+' || e.key === '='))
+    ) {
       e.preventDefault();
-      e.stopPropagation();
       handleAddProductRow();
       return;
     }
@@ -384,7 +376,13 @@ export default function ProcurementOrdersPage() {
   // Keyboard navigation across Agent selection cards
   const handleAgentKeyDown = (e, idx, agentUid) => {
     const container = formContainerRef.current;
-    if (!container) return;
+    if (!container || !e || !e.key) return;
+
+    if (e.key === 'F2' || e.key === 'Insert') {
+      e.preventDefault();
+      handleAddProductRow();
+      return;
+    }
 
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -785,7 +783,7 @@ export default function ProcurementOrdersPage() {
               <span className="text-slate-300">·</span>
               <span><kbd className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-semibold text-slate-600">Backspace</kbd> Prev / Remove Empty</span>
               <span className="text-slate-300">·</span>
-              <span><kbd className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-semibold text-slate-600">Alt+L</kbd> Add Product</span>
+              <span><kbd className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-semibold text-slate-600">F2</kbd> / <kbd className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-semibold text-slate-600">+</kbd> Add Product</span>
               <span className="text-slate-300">·</span>
               <span><kbd className="px-1.5 py-0.5 bg-slate-50 border border-slate-200 rounded text-[10px] font-semibold text-slate-600">Ctrl+Enter</kbd> Assign</span>
             </div>
