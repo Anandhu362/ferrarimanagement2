@@ -88,7 +88,7 @@ export default function LPOGenerator() {
   const vendorListRef = useRef(null);
 
   // --- STYLES ---
-  const baseInputClasses = "w-full px-4 py-3 bg-white hover:bg-slate-50 focus:bg-white border border-slate-200/80 focus:border-brand-light focus:ring-4 focus:ring-brand-light/10 rounded-xl text-slate-900 font-medium outline-none transition-all placeholder-slate-300 shadow-sm";
+  const baseInputClasses = "w-full px-4 py-3 bg-white hover:bg-slate-50 focus:bg-white border border-slate-200/80 focus:border-brand-light focus:ring-4 focus:ring-brand-light/10 rounded-xl text-slate-900 font-medium outline-none transition-colors placeholder-slate-300 shadow-sm";
   const labelClasses = "block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1";
 
   // Reset vendor active index when filtered list updates
@@ -112,8 +112,8 @@ export default function LPOGenerator() {
     const loadInventory = async () => {
       try {
         const response = await fetchWithCache('ferrari_inventory_cache', () => api.get('/api/inventory'), 60);
-        if (response.data) {
-          setMasterInventory(response.data);
+        if (response?.data) {
+          setMasterInventory(Array.isArray(response.data) ? response.data : []);
         }
       } catch (error) {
         console.error("Failed to load inventory for typeahead:", error);
@@ -384,7 +384,7 @@ export default function LPOGenerator() {
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto animate-in fade-in duration-500 pb-12 relative lpo-container">
+    <div className="max-w-[1400px] mx-auto pb-12 relative lpo-container">
       
       {/* Header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -598,11 +598,30 @@ export default function LPOGenerator() {
 
                 <div className="w-full lg:w-[10%] flex gap-2">
                   <span className="lg:hidden text-xs text-slate-400 self-center w-12">KG:</span>
-                  <input type="number" min="0" onKeyDown={handleKeyDown} placeholder="50" value={item.kg} onChange={e => handleItemChange(item.id, 'kg', e.target.value)} className={baseInputClasses} />
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    data-order-qty="true"
+                    onKeyDown={handleKeyDown}
+                    placeholder="50"
+                    value={item.kg}
+                    onChange={e => handleItemChange(item.id, 'kg', e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))}
+                    className={baseInputClasses}
+                  />
                 </div>
                 <div className="w-full lg:w-[10%] flex gap-2">
                   <span className="lg:hidden text-xs text-slate-400 self-center w-12">QTY:</span>
-                  <input type="number" min="0" onKeyDown={handleKeyDown} placeholder="0" value={item.qty} onChange={e => handleItemChange(item.id, 'qty', e.target.value)} className={baseInputClasses} />
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    onKeyDown={handleKeyDown}
+                    placeholder="0"
+                    value={item.qty}
+                    onChange={e => handleItemChange(item.id, 'qty', e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))}
+                    className={baseInputClasses}
+                  />
                 </div>
                 <div className="w-full lg:w-[10%] flex gap-2">
                   <span className="lg:hidden text-xs text-slate-400 self-center w-12">UOM:</span>
@@ -614,7 +633,16 @@ export default function LPOGenerator() {
                 </div>
                 <div className="w-full lg:w-[12%] flex gap-2">
                   <span className="lg:hidden text-xs text-slate-400 self-center w-12">Price:</span>
-                  <input type="number" min="0" step="0.01" onKeyDown={handleKeyDown} placeholder="0.00" value={item.purchasePrice} onChange={e => handleItemChange(item.id, 'purchasePrice', e.target.value)} className={baseInputClasses} />
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    onKeyDown={handleKeyDown}
+                    placeholder="0.00"
+                    value={item.purchasePrice}
+                    onChange={e => handleItemChange(item.id, 'purchasePrice', e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'))}
+                    className={baseInputClasses}
+                  />
                 </div>
                 <div className="w-full lg:w-[13%] flex justify-end">
                   <span className="lg:hidden text-xs text-slate-400 self-center mr-auto">Total:</span>
