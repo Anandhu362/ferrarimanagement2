@@ -190,16 +190,20 @@ export default function AgentAssignedOrders() {
         </button>
       </div>
 
-      {/* Live New Order Notification Banner */}
+      {/* Live New Order Notification Banner (Minimal White & Navy) */}
       {newOrderBanner && (
-        <div className="p-4 rounded-2xl bg-[#2B2640] text-white shadow-md flex items-center justify-between gap-3 animate-in slide-in-from-top-2 fade-in duration-200">
-          <div className="flex items-center gap-3">
-            <span className="text-lg">🔔</span>
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+        <div className="p-4 rounded-2xl bg-white border-l-4 border-l-[#2B2640] border border-slate-200 text-slate-900 shadow-md flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-[#2B2640] text-white flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-[#2B2640]">
                 New Order Assigned
               </div>
-              <div className="text-sm font-bold">
+              <div className="text-sm font-bold text-slate-900 truncate">
                 {newOrderBanner.customerName} ({newOrderBanner.totalProducts}{' '}
                 {newOrderBanner.totalProducts === 1 ? 'item' : 'items'})
               </div>
@@ -208,28 +212,34 @@ export default function AgentAssignedOrders() {
           <button
             type="button"
             onClick={() => setNewOrderBanner(null)}
-            className="text-white/70 hover:text-white text-xs font-bold px-2 py-1"
+            className="text-slate-400 hover:text-slate-900 p-1.5 rounded-lg transition-colors shrink-0"
           >
-            ✕
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-600">
+        <div className="p-3 rounded-xl bg-white border border-rose-200 text-xs font-semibold text-rose-600">
           {errorMsg}
         </div>
       )}
 
       {/* Orders List */}
       {loading ? (
-        <div className="p-8 text-center text-sm text-slate-400 font-medium bg-slate-50 rounded-2xl border border-slate-100">
+        <div className="p-8 text-center text-sm text-slate-400 font-medium bg-white rounded-2xl border border-slate-200/70">
           Syncing assigned orders...
         </div>
       ) : orders.length === 0 ? (
-        <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-100">
-          <div className="text-2xl mb-2">📦</div>
-          <p className="text-sm font-semibold text-slate-700">No Assigned Orders</p>
+        <div className="p-8 text-center bg-white rounded-2xl border border-slate-200/70">
+          <div className="w-11 h-11 mx-auto mb-3 rounded-xl bg-slate-100 text-[#2B2640] flex items-center justify-center">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <p className="text-sm font-semibold text-slate-800">No Assigned Orders</p>
           <p className="text-xs text-slate-400 mt-1">
             Orders dispatched to you by the branch office will appear here instantly.
           </p>
@@ -336,7 +346,9 @@ export default function AgentAssignedOrders() {
                           disabled={isBusy}
                           className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                         >
-                          <span>📦</span>
+                          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                          </svg>
                           <span>{isBusy ? 'Updating...' : 'Mark as Packed (Loaded on Vehicle)'}</span>
                         </button>
                       )}
@@ -348,14 +360,20 @@ export default function AgentAssignedOrders() {
                           disabled={isBusy}
                           className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                         >
-                          <span>🚚</span>
+                          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" />
+                          </svg>
                           <span>{isBusy ? 'Updating...' : 'Mark as Delivered'}</span>
                         </button>
                       )}
 
                       {isDelivered && (
-                        <div className="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs text-center">
-                          ✅ Delivery Confirmed
+                        <div className="w-full py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1.5">
+                          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                          </svg>
+                          <span>Delivery Confirmed</span>
                         </div>
                       )}
                     </div>

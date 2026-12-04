@@ -325,11 +325,11 @@ export default function AgentDashboard() {
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 12h14M12 5l7 7-7 7" /></svg>
           </button>
         </form>
+      </div>
 
-        <div className="mt-8">
-          <AgentAssignedOrders />
-        </div>
-
+      {/* Assigned Delivery Orders placed directly on page background for full-width mobile readability */}
+      <div className="mt-6 pb-6">
+        <AgentAssignedOrders />
       </div>
     </div>
   );

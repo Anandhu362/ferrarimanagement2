@@ -560,18 +560,30 @@ export default function ProcurementOrdersPage() {
 
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto pb-12 relative">
-      {/* Toast Notification */}
+      {/* Minimal White & Navy Toast Notification */}
       {toast && (
-        <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-3 fade-in duration-200">
+        <div className="fixed top-6 right-6 z-50">
           <div
-            className={`px-5 py-3.5 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-3 ${
-              toast.type === 'success'
-                ? 'bg-[#2B2640] text-white border-[#2B2640]'
-                : 'bg-rose-600 text-white border-rose-700'
+            className={`px-5 py-3.5 rounded-2xl shadow-lg bg-white border border-slate-200 text-slate-900 text-sm font-semibold flex items-center gap-3 border-l-4 ${
+              toast.type === 'success' ? 'border-l-[#2B2640]' : 'border-l-rose-600'
             }`}
           >
-            <span>{toast.type === 'success' ? '✅' : '⚠️'}</span>
-            <span>{toast.message}</span>
+            <span
+              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                toast.type === 'success' ? 'bg-[#2B2640] text-white' : 'bg-rose-600 text-white'
+              }`}
+            >
+              {toast.type === 'success' ? (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 9v2m0 4h.01" />
+                </svg>
+              )}
+            </span>
+            <span className="text-slate-900">{toast.message}</span>
           </div>
         </div>
       )}
@@ -1056,7 +1068,7 @@ export default function ProcurementOrdersPage() {
                         )}
                       </td>
 
-                      {/* 4 Action Buttons with Emojis */}
+                      {/* 4 Action Buttons (Standard Minimal Monochrome Icons) */}
                       <td className="px-6 py-4 align-top text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
                           {/* 1. Order Created (Ticked Automatically) */}
@@ -1065,9 +1077,11 @@ export default function ProcurementOrdersPage() {
                             onClick={() => handleStatusChange(ord, 'ASSIGNED')}
                             disabled={isBusy}
                             title="Order Created & Assigned"
-                            className="px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-[#2B2640] text-white border-[#2B2640] transition-all flex items-center gap-1 disabled:opacity-50"
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-[#2B2640] text-white border-[#2B2640] transition-colors flex items-center gap-1.5 disabled:opacity-50"
                           >
-                            <span>✅</span>
+                            <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                            </svg>
                             <span className="hidden xl:inline">Created</span>
                           </button>
 
@@ -1077,13 +1091,15 @@ export default function ProcurementOrdersPage() {
                             onClick={() => handleStatusChange(ord, 'PACKED')}
                             disabled={isBusy}
                             title="Mark as Packed"
-                            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 disabled:opacity-50 ${
+                            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 disabled:opacity-50 ${
                               isPackedOrBeyond
                                 ? 'bg-amber-400 text-slate-900 border-amber-500 shadow-xs'
-                                : 'bg-white text-slate-600 border-slate-200 hover:border-amber-400 hover:bg-amber-50'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-amber-400 hover:bg-amber-50'
                             }`}
                           >
-                            <span>📦</span>
+                            <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
                             <span className="hidden xl:inline">Packed</span>
                           </button>
 
@@ -1093,13 +1109,16 @@ export default function ProcurementOrdersPage() {
                             onClick={() => handleStatusChange(ord, 'DELIVERED')}
                             disabled={isBusy}
                             title="Mark as Delivered"
-                            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 disabled:opacity-50 ${
+                            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 disabled:opacity-50 ${
                               isDelivered
                                 ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                                : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50'
                             }`}
                           >
-                            <span>🚚</span>
+                            <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" />
+                            </svg>
                             <span className="hidden xl:inline">Delivered</span>
                           </button>
 
@@ -1109,9 +1128,11 @@ export default function ProcurementOrdersPage() {
                             onClick={() => setOrderToDelete(ord)}
                             disabled={isBusy}
                             title="Delete Order (Removes from Agent App)"
-                            className="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all flex items-center gap-1 disabled:opacity-50"
+                            className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-colors flex items-center justify-center disabled:opacity-50"
                           >
-                            <span>🗑️</span>
+                            <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
                           </button>
                         </div>
                       </td>
@@ -1133,8 +1154,10 @@ export default function ProcurementOrdersPage() {
           ></div>
           <div className="bg-white rounded-[2rem] p-8 max-w-sm w-full relative z-10 shadow-2xl">
             <div className="text-center">
-              <div className="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mb-4">
-                🗑️
+              <div className="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
               </div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">Delete Delivery Order?</h3>
               <p className="text-sm text-slate-500 mb-6 leading-relaxed">
