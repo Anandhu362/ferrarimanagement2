@@ -42,6 +42,7 @@ import ProcurementOrdersPage from './pages/procurement/ProcurementOrdersPage'; /
 // ✅ NEW: Import Version Control Hook & Toast Component
 import { useVersionControl } from './hooks/useVersionControl';
 import UpdateNotificationToast from './components/UpdateNotificationToast';
+import ErrorBoundary from './components/shared/ErrorBoundary';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -80,8 +81,9 @@ function App() {
       {updateAvailable && versionData && (
         <UpdateNotificationToast versionData={versionData} onUpdate={applyUpdate} />
       )}
-      <BrowserRouter>
-        <Routes>
+      <ErrorBoundary>
+        <BrowserRouter>
+          <Routes>
           {/* ========================================================
               1. ROOT & AUTH GATEWAY
               If accessing '/' -> Go to Dashboard (if logged in) OR Login
@@ -146,7 +148,8 @@ function App() {
           {/* Fallback route for unmatched paths */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </ErrorBoundary>
     </SyncProvider>
   );
 }

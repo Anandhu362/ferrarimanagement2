@@ -88,7 +88,7 @@ export default function ProcurementOrdersPage() {
       try {
         const parsed = JSON.parse(branch);
         branch = parsed?.id || parsed?.branchId || parsed;
-      } catch (_) {
+      } catch {
         // Plain string
       }
       if (typeof branch === 'string') {
@@ -211,12 +211,16 @@ export default function ProcurementOrdersPage() {
     const selector = pendingFocusRef.current;
     pendingFocusRef.current = null;
     requestAnimationFrame(() => {
-      const target = formContainerRef.current?.querySelector(selector);
-      if (target) {
-        target.focus();
-        if (typeof target.select === 'function') {
-          try { target.select(); } catch (_) {}
+      try {
+        const target = formContainerRef.current?.querySelector(selector);
+        if (target) {
+          target.focus();
+          if (typeof target.select === 'function') {
+            target.select();
+          }
         }
+      } catch {
+        // Ignore selection errors on unsupported input types
       }
     });
   }, [products]);
@@ -241,9 +245,13 @@ export default function ProcurementOrdersPage() {
 
   const focusEl = (el) => {
     if (!el) return;
-    el.focus();
-    if (typeof el.select === 'function') {
-      try { el.select(); } catch (_) {}
+    try {
+      el.focus();
+      if (typeof el.select === 'function') {
+        el.select();
+      }
+    } catch {
+      // Ignore selection errors on unsupported input types
     }
   };
 
@@ -674,9 +682,9 @@ export default function ProcurementOrdersPage() {
                     value={item.productName}
                     onChange={(val) => handleProductChange(item.key, 'productName', val)}
                     onSelect={(product) => {
-                      const label = product.weight
-                        ? `${product.product_name} (${product.weight})`
-                        : product.product_name;
+                      if (!product) return;
+                      const pName = String(product.product_name || '').trim();
+                      const label = product.weight ? `${pName} (${product.weight})` : pName;
                       handleProductChange(item.key, 'productName', label);
                     }}
                     inventory={masterInventory}
