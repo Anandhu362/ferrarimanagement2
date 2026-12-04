@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../config/firebase';
 import PremiumCalendar from '../../components/shared/PremiumCalendar';
-import RecentCollections from '../../components/agent/RecentCollections'; 
+import AgentAssignedOrders from '../../components/agent/AgentAssignedOrders'; 
 import ItemDenominationModal from '../../components/agent/ItemDenominationModal'; 
 import { Preferences } from '@capacitor/preferences';
 
@@ -327,7 +327,7 @@ export default function AgentDashboard() {
         </form>
 
         <div className="mt-8">
-          <RecentCollections agentName={agentName} />
+          <AgentAssignedOrders />
         </div>
 
       </div>

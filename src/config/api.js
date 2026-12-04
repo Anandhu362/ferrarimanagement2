@@ -129,6 +129,39 @@ export const sendManualVehicleAlert = async (branchId, vehicleId) => {
 };
 
 // ----------------------------------------------------------------------
+// ✅ NEW: Procurement Delivery Orders & Agent Dispatch API Helpers
+// ----------------------------------------------------------------------
+
+export const getBranchAgentsForOrders = async (branchId) => {
+  return await api.get(`/api/delivery-orders/${encodeURIComponent(branchId)}/agents`);
+};
+
+export const createDeliveryOrder = async (branchId, payload) => {
+  return await api.post(`/api/delivery-orders/${encodeURIComponent(branchId)}`, payload);
+};
+
+export const getBranchDeliveryOrders = async (branchId, params = {}) => {
+  return await api.get(`/api/delivery-orders/${encodeURIComponent(branchId)}`, { params });
+};
+
+export const getAgentDeliveryOrders = async (branchId) => {
+  return await api.get(`/api/delivery-orders/${encodeURIComponent(branchId)}/my-orders`);
+};
+
+export const updateDeliveryOrderStatus = async (branchId, orderId, status) => {
+  return await api.patch(
+    `/api/delivery-orders/${encodeURIComponent(branchId)}/${encodeURIComponent(orderId)}/status`,
+    { status }
+  );
+};
+
+export const deleteDeliveryOrder = async (branchId, orderId) => {
+  return await api.delete(
+    `/api/delivery-orders/${encodeURIComponent(branchId)}/${encodeURIComponent(orderId)}`
+  );
+};
+
+// ----------------------------------------------------------------------
 // ✅ NEW: Mail Configuration API Helpers
 // ----------------------------------------------------------------------
 

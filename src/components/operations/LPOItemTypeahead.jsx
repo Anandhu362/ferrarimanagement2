@@ -7,7 +7,10 @@ export default function LPOItemTypeahead({
   onSelect,
   inventory,
   baseInputClasses,
-  parentOnKeyDown
+  parentOnKeyDown,
+  containerClassName = 'w-full lg:w-[30%]',
+  placeholder = 'e.g., SPECIAL PARATHA',
+  inputProps = {}
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -90,10 +93,10 @@ export default function LPOItemTypeahead({
   };
 
   return (
-    <div className={`w-full lg:w-[30%] relative product-search-container ${isOpen ? 'z-[100]' : 'z-10'}`} ref={containerRef}>
+    <div className={`${containerClassName} relative product-search-container ${isOpen ? 'z-[100]' : 'z-10'}`} ref={containerRef}>
       <input
         type="text"
-        placeholder="e.g., SPECIAL PARATHA"
+        placeholder={placeholder}
         value={value}
         onChange={(e) => {
           onChange(e.target.value);
@@ -102,6 +105,7 @@ export default function LPOItemTypeahead({
         onFocus={() => setIsOpen(true)}
         onKeyDown={handleKeyDown}
         className={`${baseInputClasses} uppercase`}
+        {...inputProps}
       />
 
       {isOpen && inventory.length > 0 && (

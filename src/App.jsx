@@ -37,6 +37,7 @@ import EmployeeManagement from './pages/operations/EmployeeManagement';
 import VehicleManagement from './pages/operations/VehicleManagement'; // ✅ NEW: Import Vehicle Tracking Page
 import LPOGenerator from './pages/operations/LPOGenerator'; // ✅ NEW: Import LPO Generator
 import VendorsPage from './pages/procurement/VendorsPage'; // ✅ NEW: Import Vendors Page
+import ProcurementOrdersPage from './pages/procurement/ProcurementOrdersPage'; // ✅ NEW: Import Procurement Orders Page
 
 // ✅ NEW: Import Version Control Hook & Toast Component
 import { useVersionControl } from './hooks/useVersionControl';
@@ -139,6 +140,7 @@ function App() {
             <Route path="/operations/vehicles" element={<VehicleManagement />} /> {/* ✅ NEW: Vehicle Tracking Route */}
             <Route path="/operations/lpo-generator" element={<LPOGenerator />} /> {/* ✅ NEW: LPO Generator Route */}
             <Route path="/procurement/vendors" element={<VendorsPage />} /> {/* ✅ NEW: Vendors Route */}
+            <Route path="/procurement/orders" element={<ProcurementOrdersPage />} /> {/* ✅ NEW: Procurement Orders Route */}
           </Route>
 
           {/* Fallback route for unmatched paths */}

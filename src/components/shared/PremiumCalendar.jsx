@@ -66,7 +66,7 @@ export default function PremiumCalendar({
   }, [isOpen, firstSelectedDate]);
 
   // Compute viewport-safe fixed coordinates relative to the trigger container so the calendar
-  // never clips inside scrollable modals or clashes with sticky footers/headers.
+  // opens directly anchored to its trigger button without flying in from the top or clipping.
   useLayoutEffect(() => {
     if (!isOpen) {
       setCoords(null);
@@ -77,15 +77,17 @@ export default function PremiumCalendar({
       const parent = anchorRef.current?.parentElement;
       if (!parent) return;
 
-      const rect = parent.getBoundingClientRect();
+      // Measure the trigger button inside the parent if present, otherwise the parent itself
+      const triggerEl = parent.querySelector('button') || parent;
+      const rect = triggerEl.getBoundingClientRect();
       const calWidth = 304;
-      const calHeight = calendarRef.current?.offsetHeight || 360;
+      const calHeight = calendarRef.current?.offsetHeight || 340;
       const margin = 12;
 
-      let left = rect.left;
-      if (left + calWidth > window.innerWidth - margin) {
-        left = rect.right - calWidth;
-      }
+      // Align right edge if trigger is on the right half of the viewport, otherwise left edge
+      let left = rect.left + calWidth > window.innerWidth - margin
+        ? rect.right - calWidth
+        : rect.left;
       left = Math.max(margin, Math.min(left, window.innerWidth - calWidth - margin));
 
       const spaceBelow = window.innerHeight - rect.bottom - margin;
@@ -93,12 +95,15 @@ export default function PremiumCalendar({
 
       let top;
       if (spaceBelow >= calHeight || spaceBelow >= spaceAbove) {
-        top = Math.min(rect.bottom + 8, window.innerHeight - calHeight - margin);
+        top = rect.bottom + 8;
+        if (top + calHeight > window.innerHeight - margin) {
+          top = Math.max(margin, window.innerHeight - calHeight - margin);
+        }
       } else {
         top = Math.max(margin, rect.top - calHeight - 8);
       }
 
-      setCoords({ top: Math.max(margin, top), left });
+      setCoords({ top, left });
     };
 
     updatePosition();
@@ -243,15 +248,15 @@ export default function PremiumCalendar({
         onClick={onClose}
       ></div>
       
-      {/* Portal Calendar Box (viewport-clamped, zero modal clipping or layer clash) */}
+      {/* Portal Calendar Box (anchored directly to trigger, zero fly-in from top) */}
       <div
         ref={calendarRef}
         style={
           coords
-            ? { top: `${coords.top}px`, left: `${coords.left}px`, visibility: 'visible' }
-            : { top: '-9999px', left: '-9999px', visibility: 'hidden' }
+            ? { top: `${coords.top}px`, left: `${coords.left}px`, opacity: 1 }
+            : { top: '0px', left: '0px', opacity: 0, pointerEvents: 'none' }
         }
-        className="fixed p-5 bg-white rounded-[1.5rem] shadow-[0_24px_60px_rgba(15,23,42,0.22)] border border-slate-200/80 z-[9999] w-[304px] animate-in fade-in zoom-in-95 duration-150"
+        className="fixed p-5 bg-white rounded-[1.5rem] shadow-[0_24px_60px_rgba(15,23,42,0.22)] border border-slate-200/80 z-[9999] w-[304px] transition-opacity duration-150"
       >
         
         {/* Navigation Header */}
