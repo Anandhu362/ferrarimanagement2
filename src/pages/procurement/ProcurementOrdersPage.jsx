@@ -559,7 +559,7 @@ export default function ProcurementOrdersPage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 max-w-[1600px] mx-auto pb-12 relative">
+    <div className="space-y-8 max-w-[1600px] mx-auto pb-12 relative">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed top-6 right-6 z-50 animate-in slide-in-from-top-3 fade-in duration-200">
@@ -695,16 +695,19 @@ export default function ProcurementOrdersPage() {
                   />
                   <div className="w-full sm:w-44">
                     <input
-                      type="number"
-                      step="any"
-                      min="0.01"
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      data-order-qty="true"
                       data-focus-id={`order-qty-${item.key}`}
                       value={item.quantity}
-                      onChange={(e) => handleProductChange(item.key, 'quantity', e.target.value)}
+                      onChange={(e) => {
+                        const clean = e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+                        handleProductChange(item.key, 'quantity', clean);
+                      }}
                       onKeyDown={(e) => handleFormKeyDown(e, { type: 'qty', key: item.key, index: idx })}
-                      onWheel={(e) => e.target.blur()}
                       placeholder="Quantity"
-                      className="w-full px-4 py-3 bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#2B2640] focus:ring-2 focus:ring-[#2B2640]/15 rounded-xl text-sm font-bold text-[#2B2640] outline-none transition-all text-right placeholder:text-left placeholder:font-normal placeholder:text-slate-400"
+                      className="w-full px-4 py-3 bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#2B2640] focus:ring-2 focus:ring-[#2B2640]/15 rounded-xl text-sm font-bold text-[#2B2640] outline-none transition-colors text-right placeholder:text-left placeholder:font-normal placeholder:text-slate-400"
                     />
                   </div>
                   <button

@@ -56,11 +56,13 @@ export default function LPOItemTypeahead({
         if (containerRef.current) {
           const parentRow = containerRef.current.closest('.flex');
           if (parentRow) {
-            const numberInputs = parentRow.querySelectorAll('input[type="number"]');
-            if (numberInputs && numberInputs.length > 0) {
-              numberInputs[0].focus();
-              if (typeof numberInputs[0].select === 'function') {
-                numberInputs[0].select();
+            const qtyInput =
+              parentRow.querySelector('input[data-order-qty="true"]') ||
+              parentRow.querySelector('input[type="number"]');
+            if (qtyInput) {
+              qtyInput.focus();
+              if (typeof qtyInput.select === 'function') {
+                qtyInput.select();
               }
             }
           }
